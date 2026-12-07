@@ -1,3 +1,9 @@
 result
 *.o
 *.hi
+*.pbm
+*.png
+blc-diagram
+blc-png
+Lambda.lhs
+AIT.lhs

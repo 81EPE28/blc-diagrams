@@ -11,20 +11,20 @@ let
   ghcEnv = pkgs.ghc.withPackages (ps: [ ps.dlist ps.array ps.mtl ]);
 in
 pkgs.stdenv.mkDerivation {
-  pname = "blc-diagram";
-  version = "0.1.0";
+  pname = "blc-diagram-cli";
+  version = "0.2.0";
   src = ./.;
-  buildInputs = [ ghcEnv ];
+  nativeBuildInputs = [ ghcEnv pkgs.pkg-config ];
+  buildInputs = [ pkgs.zlib ];
   buildPhase = ''
     runHook preBuild
-    cp ${aitSrc}/Lambda.lhs ${aitSrc}/AIT.lhs .
-    ghc -O2 --make src/Main.lhs -o blc-diagram
+    make AIT_DIR=${aitSrc}
     runHook postBuild
   '';
   installPhase = ''
     runHook preInstall
     mkdir -p $out/bin
-    cp blc-diagram $out/bin/
+    cp blc-diagram blc-png $out/bin/
     runHook postInstall
   '';
 }
