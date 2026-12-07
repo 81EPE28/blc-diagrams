@@ -11,8 +11,8 @@ let
   ghcEnv = pkgs.ghc.withPackages (ps: [ ps.dlist ps.array ps.mtl ]);
 in
 pkgs.stdenv.mkDerivation {
-  pname = "blc-diagram-cli";
-  version = "0.2.0";
+  pname = "blc";
+  version = "1.0.0";
   src = ./.;
   nativeBuildInputs = [ ghcEnv pkgs.pkg-config ];
   buildInputs = [ pkgs.zlib ];
@@ -24,7 +24,7 @@ pkgs.stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p $out/bin
-    cp blc-diagram blc-png $out/bin/
+    cp blc blc-png $out/bin/
     runHook postInstall
   '';
 }

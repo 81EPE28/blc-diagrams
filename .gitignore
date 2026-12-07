@@ -3,7 +3,7 @@ result
 *.hi
 *.pbm
 *.png
-blc-diagram
+blc
 blc-png
 Lambda.lhs
 AIT.lhs

@@ -1,54 +1,47 @@
 # blc-diagrams
 
-A modular Binary Lambda Calculus (BLC) diagram and encoding CLI built on top of `tromp/AIT`, pinned with `nixtamal`, and compiled via `Makefile` and `default.nix`.
+A modular Binary Lambda Calculus (BLC) CLI and diagram renderer built on `tromp/AIT`, pinned via `nixtamal`, and compiled through `build.nix` and `Makefile`.
 
-## Architecture
+## Layout
 
-- **`default.nix`** — Thin Nix entry function importing `./nix/tamal`, fetching `tromp/AIT`, and invoking `make`.
-- **`nix/tamal/`** — Pinned inputs (`nixpkgs`) managed with `nixtamal`.
-- **`Makefile`** — Builds both `blc-diagram` (`ghc`) and `blc-png` (`cc` + `-lz`).
-- **`src/Main.lhs`** — CLI front end supporting inline expressions (`-e` / `--expr`), `.lam` files, output modes (`-m` / `--mode`), and direct PNG rendering (`-o` / `--out`, `-s` / `--scale`).
-- **`src/pbm2png.c`** — Standalone C99 `P1` PBM reader and nearest-neighbor PNG encoder using `zlib`.
+- `build.nix` — Thin Nix derivation importing `./nix/tamal`, fetching `tromp/AIT`, and calling `make`.
+- `Makefile` — Compiles `blc` and `blc-png`.
+- `src/blc.hs` — Entrypoint handling CLI flags, `stdin` pipes, files, and interactive REPL mode.
+- `src/Cli.hs` — Argument parser and help output.
+- `src/Render.hs` — Unicode `λ` normalization, BLC binary/hex bitpacking, and `blc-png` invocation.
+- `src/png_encode.c` — C99 `P1` PBM reader and nearest-neighbor PNG encoder (`zlib`).
 
 ## Build
 
 ```bash
-nix-build default.nix
+nix-build build.nix
 
 ```
-
-Built binaries appear in `./result/bin/blc-diagram` and `./result/bin/blc-png`.
 
 ## Usage
 
-### Inline expression to box-drawing diagram
+### Direct positional expression
 
 ```bash
-PATH="$PWD/result/bin:$PATH" blc-diagram -e 'λn.λf.n(λc.λa.λb.c b(λx.a (b x)))(λx.λy.x)(λx.x)f' -m boxchar
+./result/bin/blc 'λn.λf.n(λc.λa.λb.c b(λx.a (b x)))(λx.λy.x)(λx.x)f'
+./result/bin/blc 'λn.λf.n(λc.λa.λb.c b(λx.a (b x)))(λx.λy.x)(λx.x)f' -m bin
+./result/bin/blc 'λn.λf.n(λc.λa.λb.c b(λx.a (b x)))(λx.λy.x)(λx.x)f' -m hex
+./result/bin/blc 'λn.λf.n(λc.λa.λb.c b(λx.a (b x)))(λx.λy.x)(λx.x)f' -o pred.png -s 24
 
 ```
 
-### Inline expression to scaled PNG
+### Pipe from stdin or read a `.lam` file
 
 ```bash
-PATH="$PWD/result/bin:$PATH" blc-diagram -e 'λn.λf.n(λc.λa.λb.c b(λx.a (b x)))(λx.λy.x)(λx.x)f' -o pred-diagram.png -s 24
+echo '(\f\x. f (f x))' | ./result/bin/blc -m boxchar
+./result/bin/blc -f term.lam -m diagram
 
 ```
 
-### From a `.lam` file or other modes
+### Interactive REPL
 
 ```bash
-./result/bin/blc-diagram -m diagram path/to/term.lam
-./result/bin/blc-diagram -e '\f\x. f (f x)' -m bin
-./result/bin/blc-diagram -e '\f\x. f (f x)' -m hex
-./result/bin/blc-png -s 24 input.pbm output.png
-
-```
-
-## Updating Pinned Inputs
-
-```bash
-nixtamal refresh && nixtamal lock
+./result/bin/blc -i
 
 ```
 
