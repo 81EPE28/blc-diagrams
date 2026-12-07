@@ -3,7 +3,7 @@ module Main where
 import Control.Monad (unless)
 import System.Environment (getArgs)
 import System.IO (BufferMode(NoBuffering), hFlush, hIsEOF, hSetBinaryMode, hSetBuffering, stdin, stdout)
-import Cli (InputSource(..), Options(..), parseOptions, usageText)
+import Cli (InputSource(..), Options(..), parseOptions)
 import Render (renderOutput, renderPng)
 
 runRepl :: String -> IO ()

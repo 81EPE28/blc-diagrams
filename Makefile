@@ -1,7 +1,7 @@
 BLC_BIN ?= blc
 PNG_BIN ?= blc-png
 AIT_DIR ?= .
-GHC_FLAGS ?= -O2 -Wall -Wno-x-partial -isrc
+GHC_FLAGS ?= -O2 -Wall -Wno-x-partial -Wno-unused-imports -isrc
 
 all: $(BLC_BIN) $(PNG_BIN)
 
